@@ -449,9 +449,8 @@ static WidgetScreen widgetS;
 static GridScreen launchS("Apps", APPS, sizeof(APPS) / sizeof(APPS[0]));
 static GridScreen gamesS("Jogos", GAMES, sizeof(GAMES) / sizeof(GAMES[0]));
 static RingScreen ringS;
-static WelcomeScreen welcomeS;
 Screen &faceScreen = faceS, &facePicker = pickS, &aodScreen = aodS, &controlScreen = ctrlS, &notesScreen = notesS,
-       &widgetScreen = widgetS, &launcherScreen = launchS, &gamesScreen = gamesS, &ringScreen = ringS, &welcomeScreen = welcomeS;
+       &widgetScreen = widgetS, &launcherScreen = launchS, &gamesScreen = gamesS, &ringScreen = ringS;
 
 void ringStart(const char* title, const char* sub, bool isAlarm) {
   snprintf(ringS.title, sizeof(ringS.title), "%s", title);
