@@ -623,12 +623,12 @@ Screen* utilApp(int ic) {
     case IC_WEATHER: return &weatherApp;
     case IC_PHONE: return &findPhone;
     case IC_FILE: return &fileManagerApp;
-    case IC_VIDEO: return &videoPlayerApp;
+    case IC_VIDEO: return nullptr;
     case IC_PASSWORD: return &passwordGeneratorApp;
     case IC_SUNNY: return &unitConverterApp;
-    case IC_SATELLITE: return &satelliteTrackerApp;
+    case IC_SATELLITE: return nullptr;
     case IC_BOLT2: return &gpioControllerApp;
-    case IC_INFO: return &about;
+    case IC_INFO: return nullptr;
     default: return nullptr;
   }
 }
