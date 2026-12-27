@@ -1,5 +1,6 @@
 // Nucleo do Smartwatch OS V5: telas, gestos, navegacao, dados e servicos.
 #pragma once
+#include <Arduino.h>
 #include <stdio.h>
 #include <string.h>
 #include <math.h>

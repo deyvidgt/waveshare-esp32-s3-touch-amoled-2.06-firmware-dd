@@ -411,7 +411,7 @@ void keyboardOpen(const char* title, char* target, size_t size, bool secret, voi
   sys.push(&keyboard);
 }
 
-struct BootAnimScreen : Screen {
+struct BootAnimScreenScreen : Screen {
   uint32_t start = 0;
   float angle = 0;
   uint32_t refreshMs() override { return 30; }
@@ -436,7 +436,9 @@ struct BootAnimScreen : Screen {
     }
   }
   bool swipe(Dir) override { return true; }
-} bootAnimScreen;
+} bootAnimScreenInst;
+
+Screen& bootAnimScreen = bootAnimScreenInst;
 
 static FaceScreen faceS;
 static FacePicker pickS;

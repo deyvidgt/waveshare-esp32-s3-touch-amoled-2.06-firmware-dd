@@ -91,7 +91,6 @@ void System::begin(Hal* h) {
   hal->load("scores", &scores, sizeof(scores));
   hal->volume(set.volume);
   hal->brightness(set.brightness);
-  VibrationManager::init();
   applyRadio();
 
   depth = 1;
