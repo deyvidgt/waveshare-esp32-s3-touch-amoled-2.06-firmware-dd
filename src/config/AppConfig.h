@@ -1,0 +1,7 @@
+#ifndef APP_CONFIG_H
+#define APP_CONFIG_H
+
+#define FIRMWARE_VERSION "1.0.0-FASE1"
+#define DEFAULT_LANGUAGE "pt_BR"
+
+#endif // APP_CONFIG_H

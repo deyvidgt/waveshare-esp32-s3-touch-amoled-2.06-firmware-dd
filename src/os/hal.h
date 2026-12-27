@@ -1,0 +1,62 @@
+// Fronteira entre o sistema (portavel) e a placa. Implementacoes: device/hal_esp32 e sim/.
+#pragma once
+#include <stdint.h>
+#include <stddef.h>
+
+namespace os {
+
+struct DateTime { int year, month, day, hour, min, sec, wday; };  // wday 0 = domingo
+
+struct Weather {
+  bool valid = false, busy = false;
+  float temp = 0;
+  int code = 0;
+  float tmax[3] = {0}, tmin[3] = {0};
+  int dcode[3] = {0};
+  char city[32] = "";
+  char error[48] = "";
+};
+
+struct WifiNet { char ssid[33]; int rssi; bool locked; };
+
+struct Hal {
+  virtual ~Hal() {}
+  virtual uint32_t ms() = 0;
+  virtual uint32_t rnd() = 0;
+  virtual void* alloc(size_t n) = 0;                 // memoria grande (PSRAM)
+  virtual void flush(const uint16_t* fb) = 0;
+  virtual bool touch(int& x, int& y) = 0;
+  virtual bool button() = 0;                         // botao lateral pressionado
+  virtual DateTime now() = 0;
+  virtual void setTime(const DateTime& t) = 0;
+  virtual bool timeValid() { return true; }
+  virtual int battery() = 0;                         // -1 = indisponivel (nunca inventar)
+  virtual bool charging() = 0;
+  virtual bool imu(float& ax, float& ay, float& az) = 0;  // em g
+  virtual void brightness(int percent) = 0;          // 0 = tela apagada
+  virtual void tone(int hz, int ms) = 0;
+  virtual void volume(int percent) = 0;
+  virtual bool load(const char* key, void* data, size_t n) = 0;
+  virtual void save(const char* key, const void* data, size_t n) = 0;
+  // Wi-Fi
+  virtual void wifi(bool on, const char* ssid, const char* pass) = 0;
+  virtual bool wifiConnected() = 0;
+  virtual const char* wifiInfo() = 0;
+  virtual void wifiScan() = 0;
+  virtual int wifiResults(WifiNet* out, int max) = 0;   // -1 = procurando
+  virtual void requestWeather(const char* city) = 0;
+  virtual const Weather& weather() = 0;
+  virtual void ota(bool on, const char* password) = 0;
+  virtual const char* otaStatus() = 0;
+  // Bluetooth (UART Nordic)
+  virtual void ble(bool on) = 0;
+  virtual bool bleConnected() = 0;
+  virtual bool bleRead(char* line, size_t n) = 0;       // uma linha completa recebida
+  virtual void bleSend(const char* line) = 0;
+  // Sistema
+  virtual void info(char* out, size_t n) = 0;           // linhas separadas por \n
+  virtual void powerOff() = 0;
+  virtual void factoryReset() = 0;                      // apaga somente preferencias
+};
+
+}  // namespace os
