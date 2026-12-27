@@ -3,7 +3,7 @@
 
 namespace os {
 
-struct WelcomeScreen : Screen {
+struct WelcomeScreenImpl : Screen {
   void draw(Canvas& c) override {
     const Theme& th = sys.theme();
     header(c, "Bem-vindo", false);

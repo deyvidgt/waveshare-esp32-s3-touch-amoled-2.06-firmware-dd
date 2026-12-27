@@ -194,10 +194,12 @@ Screen* appScreen(int icon);       // app ou jogo pelo icone
 void ringStart(const char* title, const char* sub, bool isAlarm);
 void keyboardOpen(const char* title, char* target, size_t size, bool secret, void (*done)());
 
-struct WelcomeScreen : Screen {
-  void draw(Canvas& c) override;
-  void action(int id) override;
-};
+// mostradores
+extern const char* const FACE_NAMES[];
+extern const int FACE_COUNT;
+void drawFace(Canvas& c, int face);
+uint32_t faceRefresh(int face);
+
 extern Screen& welcomeScreen;
 
 }  // namespace os
