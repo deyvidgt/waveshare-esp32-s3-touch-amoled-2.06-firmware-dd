@@ -122,7 +122,7 @@ struct SoundPage : Page {
     sys.hal->volume(sys.set.volume);
     if (id == 4) sys.hal->tone(1500, 150);
     if (id == 5) {
-      VibrationManager::pulse(400);
+      sys.hal->vibrate(300);
       sys.toast("Vibra\u00e7\u00e3o testada!");
     }
   }

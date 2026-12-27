@@ -188,6 +188,8 @@ class DeviceHal : public os::Hal {
     Wire.begin(PIN_SDA, PIN_SCL);
     Wire.setClock(400000);
     pinMode(PIN_BOOT, INPUT_PULLUP);
+    pinMode(PIN_VIB, OUTPUT);
+    digitalWrite(PIN_VIB, LOW);
 
     pmuOk = pmu.begin(Wire, AXP2101_SLAVE_ADDRESS, PIN_SDA, PIN_SCL);
     if (pmuOk) {
@@ -366,6 +368,11 @@ class DeviceHal : public os::Hal {
     if (audioOk) xQueueSend(beeps, &b, 0);
   }
   void volume(int pct) override { if (audioOk) es8311_voice_volume_set(codec, pct, nullptr); }
+  void vibrate(int ms) override {
+    digitalWrite(PIN_VIB, HIGH);
+    delay(ms);
+    digitalWrite(PIN_VIB, LOW);
+  }
 
   bool load(const char* key, void* data, size_t n) override {
     prefs.begin("swos5", true);
@@ -444,8 +451,21 @@ class DeviceHal : public os::Hal {
   const os::Weather& weather() override {
     if (weatherReady) {
       weatherReady = false;
-      if (weatherNext.valid) weatherNow = weatherNext;
-      else { weatherNow.busy = false; strcpy(weatherNow.error, weatherNext.error); }
+      if (weatherNext.valid) {
+        weatherNow = weatherNext;
+        prefs.begin("swos5", false);
+        prefs.putBytes("weather_cache", &weatherNow, sizeof(weatherNow));
+        prefs.end();
+      } else {
+        weatherNow.busy = false;
+        strcpy(weatherNow.error, weatherNext.error);
+      }
+    } else if (!weatherNow.valid) {
+      prefs.begin("swos5", true);
+      if (prefs.getBytesLength("weather_cache") == sizeof(weatherNow)) {
+        prefs.getBytes("weather_cache", &weatherNow, sizeof(weatherNow));
+      }
+      prefs.end();
     }
     return weatherNow;
   }

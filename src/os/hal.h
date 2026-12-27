@@ -57,6 +57,7 @@ struct Hal {
   virtual void info(char* out, size_t n) = 0;           // linhas separadas por \n
   virtual void powerOff() = 0;
   virtual void factoryReset() = 0;                      // apaga somente preferencias
+  virtual void vibrate(int ms) {}                       // motor de vibração
 };
 
 }  // namespace os

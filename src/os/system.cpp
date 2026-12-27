@@ -194,6 +194,7 @@ void System::addNote(const char* app, const char* title, const char* body) {
   wake();
   bannerUntil = hal->ms() + 4000;
   hal->tone(2200, 60);
+  hal->vibrate(250);
 }
 
 // extrai o valor de "chave":"texto" (ou numero) de uma linha JSON simples

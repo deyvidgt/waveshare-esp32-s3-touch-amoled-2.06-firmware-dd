@@ -19,6 +19,7 @@
 #define PIN_I2S_DOUT 40
 #define PIN_I2S_DIN 42
 #define PIN_AMP 46
+#define PIN_VIB 47
 
 // Orientacao do acelerometro em relacao a tela. CALIBRAR NA PLACA:
 // se no app "Nivel" a bolha andar para o lado errado, inverta o sinal ou troque os eixos.
