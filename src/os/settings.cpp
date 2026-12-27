@@ -1,6 +1,5 @@
 // Configuracoes.
 #include "system.h"
-#include "../hardware/VibrationManager.h"
 
 namespace os {
 

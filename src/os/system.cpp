@@ -1,5 +1,4 @@
 #include "system.h"
-#include "../hardware/VibrationManager.h"
 #include <stdlib.h>
 
 namespace os {
