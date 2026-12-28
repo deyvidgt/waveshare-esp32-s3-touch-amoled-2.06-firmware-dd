@@ -24,7 +24,7 @@ static float smoothSec(const DateTime& t) {   // fracao de segundo para ponteiro
   return t.sec + (f > 0.99f ? 0.99f : f);
 }
 
-struct Data { char batt[8], steps[12], temp[10], date[24]; float goal, bf; };
+struct Data { char batt[8], steps[12], temp[10], date[24]; float goal, bf, tempFraction; Color tempColor; };
 
 static Data collect(const DateTime& t) {
   Data d;
@@ -33,8 +33,37 @@ static Data collect(const DateTime& t) {
   d.bf = b < 0 ? 0 : b / 100.0f;
   if (sys.imuOk) snprintf(d.steps, sizeof(d.steps), "%u", (unsigned)sys.act.steps); else strcpy(d.steps, "--");
   d.goal = sys.set.goal ? sys.act.steps / (float)sys.set.goal : 0;
+  
   const Weather& w = sys.hal->weather();
-  if (w.valid) snprintf(d.temp, sizeof(d.temp), "%.0f\u00b0", w.temp); else strcpy(d.temp, "--\u00b0");
+  if (w.valid) {
+    snprintf(d.temp, sizeof(d.temp), "%.0f\u00b0", w.temp);
+    float tempVal = w.temp;
+    if (tempVal < -85.0f) tempVal = -85.0f;
+    if (tempVal > 55.0f) tempVal = 55.0f;
+    d.tempFraction = (tempVal - (-85.0f)) / (55.0f - (-85.0f));
+
+    // Definição dinâmica de cor com base na temperatura:
+    // - Frio extremo (-85°C): Azul Escuro (rgb(10, 30, 120))
+    // - Zona amarela (27°C a 31°C): Amarelo vibrante (rgb(255, 220, 0))
+    // - Calor extremo (55°C): Vermelho Escuro (rgb(140, 15, 15))
+    if (tempVal <= 27.0f) {
+      // De -85°C até 27°C: Azul Escuro -> Amarelo
+      float ratio = (tempVal - (-85.0f)) / (27.0f - (-85.0f));
+      d.tempColor = mix(rgb(10, 30, 120), rgb(255, 220, 0), (int)(ratio * 255));
+    } else if (tempVal >= 31.0f) {
+      // De 31°C até 55°C: Amarelo -> Vermelho Escuro
+      float ratio = (tempVal - 31.0f) / (55.0f - 31.0f);
+      d.tempColor = mix(rgb(255, 220, 0), rgb(140, 15, 15), (int)(ratio * 255));
+    } else {
+      // Entre 27°C e 31°C: Faixa totalmente amarela
+      d.tempColor = rgb(255, 220, 0);
+    }
+  } else {
+    strcpy(d.temp, "--\u00b0");
+    d.tempFraction = 0.5f;
+    d.tempColor = rgb(255, 200, 80);
+  }
+
   snprintf(d.date, sizeof(d.date), "%s, %d %.3s", WEEKDAYS_SHORT[t.wday % 7], t.day, MONTHS[(t.month + 11) % 12]);
   return d;
 }
@@ -64,7 +93,7 @@ static void faceDigital(Canvas& c, const DateTime& t, const Data& d) {
   c.text(W / 2, 268, mm, F120, th.accent);
   complication(c, 72, 400, d.batt, d.bf, IC_BOLT, rgb(70, 220, 120), IC_GEAR);
   complication(c, W / 2, 420, d.steps, d.goal, IC_STEPS, th.accent, IC_STEPS);
-  complication(c, W - 72, 400, d.temp, 0, IC_WEATHER, rgb(255, 200, 80), IC_WEATHER);
+  complication(c, W - 72, 400, d.temp, d.tempFraction, IC_WEATHER, d.tempColor, IC_WEATHER);
 }
 
 static void faceAnalog(Canvas& c, const DateTime& t, const Data& d) {

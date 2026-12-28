@@ -32,11 +32,12 @@ class Screen {
 };
 
 struct Settings {
-  uint8_t ver = 2;
+  uint8_t ver = 3;
   uint8_t brightness = 70, theme = 0, face = 0, timeoutS = 15, volume = 60;
   bool aod = false, h24 = true, raise = true, dnd = false, wifi = false, ble = false;
   uint16_t goal = 8000;
-  uint8_t strideCm = 70, weightKg = 70;
+  uint8_t strideCm = 70, weightKg = 70, age = 25, heightCm = 175;
+  char bloodType[4] = "O+";
   int8_t tz = -3;
   char name[19] = "";
   char ssid[33] = "", pass[65] = "";
@@ -184,12 +185,14 @@ enum Icon {
   IC_CLOCK, IC_ALARM, IC_STOPWATCH, IC_TIMER, IC_CALENDAR, IC_CALC, IC_TORCH, IC_HEART, IC_STEPS, IC_WIND,
   IC_LEVEL, IC_MUSIC, IC_WEATHER, IC_PHONE, IC_GEAR, IC_GAME, IC_BELL, IC_WIFI, IC_BT, IC_MOON,
   IC_SUN, IC_FOCUS, IC_WORLD, IC_PALETTE, IC_INFO, IC_POWER, IC_2048, IC_SNAKE, IC_BRICKS, IC_BIRD,
-  IC_CARDS, IC_TICTAC, IC_MAZE, IC_DICE, IC_BOLT, IC_PET, IC_PASSWORD, IC_FILE, IC_VIDEO, IC_LOCK, IC_SUNNY, IC_SATELLITE, IC_BOLT2
+  IC_CARDS, IC_TICTAC, IC_MAZE, IC_DICE, IC_BOLT, IC_PET, IC_PASSWORD, IC_FILE, IC_VIDEO, IC_LOCK, IC_SUNNY, IC_SATELLITE, IC_BOLT2, IC_MIDI, IC_MIC, IC_SCANNER, IC_CAMERA, IC_DRAW, IC_GALLERY, IC_SPECTRUM, IC_GPS, IC_USER
 };
 
 // telas
 extern Screen &faceScreen, &facePicker, &aodScreen, &controlScreen, &notesScreen, &widgetScreen, &launcherScreen,
-    &gamesScreen, &ringScreen, &welcomeScreen, &settingsScreen, &bootAnimScreen;
+    &gamesScreen, &ringScreen, &settingsScreen, &bootAnimScreen,
+    &midiControllerApp, &voiceRecorderApp, &i2cScannerApp, &cameraControlApp, &drawPanelApp, &galleryApp, &specAnalyzerApp,
+    &simonSaysApp, &locationApp, &userProfileApp;
 Screen* appScreen(int icon);       // app ou jogo pelo icone
 void ringStart(const char* title, const char* sub, bool isAlarm);
 void keyboardOpen(const char* title, char* target, size_t size, bool secret, void (*done)());
@@ -199,7 +202,5 @@ extern const char* const FACE_NAMES[];
 extern const int FACE_COUNT;
 void drawFace(Canvas& c, int face);
 uint32_t faceRefresh(int face);
-
-extern Screen& welcomeScreen;
 
 }  // namespace os

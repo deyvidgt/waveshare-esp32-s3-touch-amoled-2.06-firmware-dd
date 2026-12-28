@@ -421,7 +421,6 @@ struct BootAnimScreenScreen : Screen {
     angle += 0.08f;
     if (sys.hal->ms() - start > 2200) {
       sys.pop(NONE);
-      if (!sys.set.name[0]) sys.push(&welcomeScreen, NONE);
     }
   }
   void draw(Canvas& c) override {

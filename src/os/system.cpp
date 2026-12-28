@@ -97,7 +97,7 @@ void System::begin(Hal* h) {
   stack[0] = &faceScreen;
   push(&bootAnimScreen, NONE);
   lastActivity = lastLoop = hal->ms();
-  if (!set.name[0]) push(&welcomeScreen, NONE);
+  if (!set.name[0]) push(&bootAnimScreen, NONE);
   everySecond();
 }
 

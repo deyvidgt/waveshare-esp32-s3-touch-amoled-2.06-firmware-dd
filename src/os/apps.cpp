@@ -628,6 +628,16 @@ Screen* utilApp(int ic) {
     case IC_SUNNY: return &unitConverterApp;
     case IC_SATELLITE: return &fileManagerApp;
     case IC_BOLT2: return &gpioControllerApp;
+    case IC_MIDI: return &midiControllerApp;
+    case IC_MIC: return &voiceRecorderApp;
+    case IC_SCANNER: return &i2cScannerApp;
+    case IC_CAMERA: return &cameraControlApp;
+    case IC_DRAW: return &drawPanelApp;
+    case IC_GALLERY: return &galleryApp;
+    case IC_SPECTRUM: return &specAnalyzerApp;
+    case IC_GAME: return &simonSaysApp;
+    case IC_GPS: return &locationApp;
+    case IC_USER: return &userProfileApp;
     case IC_INFO: return &fileManagerApp;
     default: return nullptr;
   }

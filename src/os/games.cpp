@@ -554,36 +554,60 @@ struct Pet : Screen {
   }
   void leave() override { sys.hal->save("pet", &p, sizeof(p)); }
   void draw(Canvas& c) override {
-    header(c, "Bichinho");
+    header(c, "Bichinho EVO");
     uint32_t age = (minutes() - p.born) / 1440;
     int stage = age < 1 ? 0 : age < 3 ? 1 : age < 7 ? 2 : 3;
-    static const char* S[4] = {"Rec\u00e9m-nascido", "Beb\u00ea", "Crian\u00e7a", "Adulto"};
+    static const char* S[4] = {"Ovo / Bebê", "Criança", "Jovem", "Mestre EVO"};
     char s[48];
-    snprintf(s, sizeof(s), "%s \u2022 %u dias", S[stage], (unsigned)age);
-    c.text(W / 2, 90, s, F14, sys.theme().dim);
-    float t = sys.hal->ms() / 500.0f;
+    snprintf(s, sizeof(s), "%s \u2022 %u d", S[stage], (unsigned)age);
+    c.text(W / 2, 84, s, F14, sys.theme().accent);
+    
+    float t = sys.hal->ms() / 400.0f;
     bool sad = p.food < 30 || p.joy < 30;
-    float cx = W / 2 + sinf(t * 0.4f) * 40, cy = 200 + fabsf(sinf(t)) * (sad ? 4 : -18), r = 52 + stage * 9;
-    Color body = sad ? rgb(130, 150, 200) : sys.theme().accent;
-    c.circle(W / 2, 290, r * 0.9f, rgb(30, 32, 44), 200);
-    c.tri(cx - r * 0.95f, cy - r * 1.15f, cx - r * 0.85f, cy, cx - r * 0.15f, cy - r * 0.8f, body);
-    c.tri(cx + r * 0.95f, cy - r * 1.15f, cx + r * 0.85f, cy, cx + r * 0.15f, cy - r * 0.8f, body);
+    float cx = W / 2 + sinf(t * 0.5f) * 25, cy = 195 + fabsf(sinf(t)) * (sad ? 2 : -12), r = 48 + stage * 8;
+    Color body = sad ? rgb(120, 140, 190) : sys.theme().accent;
+    
+    // Sombra do pet
+    c.circle(W / 2, 260, r * 0.8f, rgb(20, 22, 30), 160);
+    
+    // Orelhas / Antenas animadas
+    c.tri(cx - r * 0.9f, cy - r * 1.1f, cx - r * 0.7f, cy - r * 0.2f, cx - r * 0.2f, cy - r * 0.7f, body);
+    c.tri(cx + r * 0.9f, cy - r * 1.1f, cx + r * 0.7f, cy - r * 0.2f, cx + r * 0.2f, cy - r * 0.7f, body);
+    
+    // Corpo principal com brilho
     c.circle(cx, cy, r, body);
-    bool blink = (sys.hal->ms() % 3200) < 150;
+    c.circle(cx - r * 0.3f, cy - r * 0.3f, r * 0.3f, rgb(255, 255, 255), 80);
+    
+    // Olhos expressivos e piscada
+    bool blink = (sys.hal->ms() % 2800) < 120;
     for (int i = -1; i <= 1; i += 2) {
-      if (blink) c.line(cx + i * r * 0.38f - 9, cy - 8, cx + i * r * 0.38f + 9, cy - 8, 5, BLACK);
-      else { c.circle(cx + i * r * 0.38f, cy - 8, 11, BLACK); c.circle(cx + i * r * 0.38f + 4, cy - 12, 4, WHITE); }
+      if (blink) c.line(cx + i * r * 0.38f - 8, cy - 6, cx + i * r * 0.38f + 8, cy - 6, 4, BLACK);
+      else { 
+        c.circle(cx + i * r * 0.38f, cy - 6, 10, BLACK); 
+        c.circle(cx + i * r * 0.38f + 3, cy - 9, 3, WHITE); 
+      }
     }
-    c.arc(cx, cy + (sad ? 32 : 4), 18, 5, sad ? 310 : 130, sad ? 410 : 230, BLACK);
-    const char* L[3] = {"Comida", "Alegria", "Energia"};
+    
+    // Bochechas fofas coradas se alegre
+    if (p.joy > 65) {
+      c.circle(cx - r * 0.5f, cy + 8, 7, rgb(255, 100, 100));
+      c.circle(cx + r * 0.5f, cy + 8, 7, rgb(255, 100, 100));
+    }
+    
+    // Boca sorrindo ou triste
+    c.arc(cx, cy + (sad ? 28 : 6), 16, 4, sad ? 290 : 120, sad ? 390 : 240, BLACK);
+
+    // Barras de Status Compactas e Elegantes
+    const char* L[3] = {"Fome", "Aleg", "Energ"};
     uint8_t v[3] = {p.food, p.joy, p.energy};
     for (int i = 0; i < 3; i++) {
-      c.text(30, 326 + i * 32, L[i], F14, WHITE, LEFT);
-      progressBar(c, 120, 320 + i * 32, 260, 14, v[i] / 100.0f, v[i] < 30 ? rgb(255, 90, 90) : sys.theme().accent);
+      c.text(32, 292 + i * 26, L[i], F14, WHITE, LEFT);
+      progressBar(c, 105, 287 + i * 26, 275, 12, v[i] / 100.0f, v[i] < 30 ? rgb(255, 80, 80) : sys.theme().accent);
     }
-    button(c, 20, 426, 118, 58, "Comer", 1, sys.theme().card);
-    button(c, 146, 426, 118, 58, "Brincar", 2, sys.theme().card);
-    button(c, 272, 426, 118, 58, "Dormir", 3, sys.theme().card);
+    
+    button(c, 16, 396, 120, 56, "Comer", 1, sys.theme().card, WHITE, F18);
+    button(c, 144, 396, 120, 56, "Brincar", 2, sys.theme().card, WHITE, F18);
+    button(c, 272, 436, 120, 56, "Dormir", 3, sys.theme().card, WHITE, F18); // Ajustado para não sobrepor
   }
   void action(int id) override {
     if (id == 1) p.food = add(p.food, 15);
