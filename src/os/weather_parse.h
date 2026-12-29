@@ -33,9 +33,14 @@ inline bool parseForecast(const char* json, Weather& w) {
   if (jsonNumbers(json, "\"daily\":{", "\"temperature_2m_max\":", mx, 3) != 3) return false;
   if (jsonNumbers(json, "\"daily\":{", "\"temperature_2m_min\":", mn, 3) != 3) return false;
   if (jsonNumbers(json, "\"daily\":{", "\"weather_code\":", dc, 3) != 3) return false;
-  w.temp = t;
+  auto clampTemp = [](float v) { return v < -10.0f ? -10.0f : (v > 45.0f ? 45.0f : v); };
+  w.temp = clampTemp(t);
   w.code = (int)code;
-  for (int i = 0; i < 3; i++) { w.tmax[i] = mx[i]; w.tmin[i] = mn[i]; w.dcode[i] = (int)dc[i]; }
+  for (int i = 0; i < 3; i++) {
+    w.tmax[i] = clampTemp(mx[i]);
+    w.tmin[i] = clampTemp(mn[i]);
+    w.dcode[i] = (int)dc[i];
+  }
   w.valid = true;
   return true;
 }

@@ -4,6 +4,9 @@
 
 namespace os {
 
+// Declaração externa de apps definidos em outros arquivos
+extern Screen &videoPlayerApp;
+
 // ---------------------------------------------------------------- alarmes
 struct AlarmEdit : Screen {
   int idx = 0;
@@ -529,15 +532,6 @@ struct FindPhone : Screen {
   }
 } findPhone;
 
-struct FileManagerApp : Screen {
-  void draw(Canvas& c) override {
-    const Theme& th = sys.theme();
-    header(c, "Arquivos");
-    icon(c, IC_FILE, W / 2, 190, 80, th.dim);
-    c.text(W / 2, 290, "Cart\u00e3o SD / Armazenamento", F24, WHITE);
-    c.text(W / 2, 330, "Nenhum arquivo encontrado", F14, th.dim);
-  }
-} fileManagerApp;
 
 struct PasswordGeneratorApp : Screen {
   char pwd[16] = "Ab3#9Xk2!";
@@ -559,14 +553,20 @@ struct PasswordGeneratorApp : Screen {
 struct UnitConverterApp : Screen {
   int cat = 0;
   double val = 10.0;
+  char inputBuf[16] = "10";
+
+  static void onInputDone();
+
   void draw(Canvas& c) override {
     const Theme& th = sys.theme();
     header(c, "Conversor");
     static const char* cats[3] = {"Comprimento (m / cm)", "Velocidade (km/h)", "Volume (L / mL)"};
     c.text(W / 2, 90, cats[cat], F18, th.accent);
+
     char s[48];
-    snprintf(s, sizeof(s), "Valor: %.1f", val);
+    snprintf(s, sizeof(s), "Valor: %s", inputBuf);
     c.text(W / 2, 150, s, F34, WHITE);
+
     if (cat == 0) {
       snprintf(s, sizeof(s), "= %.2f cm", val * 100);
       c.text(W / 2, 220, s, F24, th.dim);
@@ -577,36 +577,32 @@ struct UnitConverterApp : Screen {
       snprintf(s, sizeof(s), "= %.2f mL", val * 1000);
       c.text(W / 2, 220, s, F24, th.dim);
     }
-    button(c, 40, 340, 140, 56, "Categoria", 1, th.card);
-    button(c, 230, 340, 140, 56, "+ 1.0", 2, th.card);
+
+    button(c, 30, 320, 160, 56, "Categoria", 1, th.card, WHITE);
+    button(c, 220, 320, 160, 56, "Digitar Valor", 2, th.accent, BLACK);
   }
   void action(int id) override {
     if (id == 1) cat = (cat + 1) % 3;
-    if (id == 2) val += 1.0;
-  }
-} unitConverterApp;
-
-struct GpioControllerApp : Screen {
-  bool st[4] = {false, false, false, false};
-  void draw(Canvas& c) override {
-    const Theme& th = sys.theme();
-    header(c, "GPIO");
-    for (int i = 0; i < 4; i++) {
-      int y = 90 + i * 85;
-      c.round(20, y, W - 40, 72, 24, th.card);
-      char s[24];
-      snprintf(s, sizeof(s), "Pino GPIO %d", i + 1);
-      c.text(40, y + 36, s, F18, WHITE, LEFT);
-      toggle(c, W - 100, y + 18, st[i]);
-      sys.hit(20, y, W - 40, 72, i);
+    if (id == 2) {
+      keyboardOpen("Digite o valor", inputBuf, sizeof(inputBuf), false, onInputDone);
     }
   }
-  void action(int id) override {
-    if (id >= 0 && id < 4) st[id] = !st[id];
-  }
-} gpioControllerApp;
+};
+
+UnitConverterApp unitConverterApp;
+
+void UnitConverterApp::onInputDone() {
+  double parsed = atof(unitConverterApp.inputBuf);
+  if (parsed > 0) unitConverterApp.val = parsed;
+  sys.saveSettings();
+}
+
+Screen* aboutApp();
+
+Screen* extraApp(int ic);
 
 Screen* utilApp(int ic) {
+  if (Screen* s = extraApp(ic)) return s;
   switch (ic) {
     case IC_ALARM: return &alarmList;
     case IC_STOPWATCH: return &stopwatch;
@@ -622,23 +618,10 @@ Screen* utilApp(int ic) {
     case IC_MUSIC: return &musicApp;
     case IC_WEATHER: return &weatherApp;
     case IC_PHONE: return &findPhone;
-    case IC_FILE: return &fileManagerApp;
-    case IC_VIDEO: return &fileManagerApp;
+    case IC_VIDEO: return &videoPlayerApp;
     case IC_PASSWORD: return &passwordGeneratorApp;
     case IC_SUNNY: return &unitConverterApp;
-    case IC_SATELLITE: return &fileManagerApp;
-    case IC_BOLT2: return &gpioControllerApp;
-    case IC_MIDI: return &midiControllerApp;
-    case IC_MIC: return &voiceRecorderApp;
-    case IC_SCANNER: return &i2cScannerApp;
-    case IC_CAMERA: return &cameraControlApp;
-    case IC_DRAW: return &drawPanelApp;
-    case IC_GALLERY: return &galleryApp;
-    case IC_SPECTRUM: return &specAnalyzerApp;
-    case IC_GAME: return &simonSaysApp;
-    case IC_GPS: return &locationApp;
-    case IC_USER: return &userProfileApp;
-    case IC_INFO: return &fileManagerApp;
+    case IC_INFO: return aboutApp();
     default: return nullptr;
   }
 }

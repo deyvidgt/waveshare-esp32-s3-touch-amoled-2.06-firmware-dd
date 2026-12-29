@@ -57,7 +57,21 @@ struct Hal {
   virtual void info(char* out, size_t n) = 0;           // linhas separadas por \n
   virtual void powerOff() = 0;
   virtual void factoryReset() = 0;                      // apaga somente preferencias
+  // Cartao SD e MP3 (padrao: indisponivel; implementado em device/)
+  virtual bool mediaMount() { return false; }
+  virtual int mediaList(char* out, size_t n) { (void)out; (void)n; return -1; }  // nomes .mp3 da raiz, separados por \n; -1 = sem cartao
+  virtual bool mediaPlay(const char* path) { (void)path; return false; }
+  virtual void mediaPause(bool on) { (void)on; }
+  virtual void mediaStop() {}
+  virtual bool mediaActive() { return false; }    // reproduzindo ou pausado
+  virtual bool mediaPaused() { return false; }
+  virtual int imageList(char* out, size_t n) { (void)out; (void)n; return -1; }   // nomes .bmp da raiz; -1 = sem cartao
+  virtual bool imageDraw(const char* path, uint16_t* fb, int fw, int fh) { (void)path; (void)fb; (void)fw; (void)fh; return false; }
+  // Varredura do barramento I2C (0x03..0x77). Devolve quantidade, ou -1 se indisponivel.
+  virtual int i2cScan(uint8_t* out, int max) { (void)out; (void)max; return -1; }
   virtual void vibrate(int ms) {}                       // motor de vibração
+  // Sono leve por até `ms`: acorda por toque (INT do FT3168), BOOT ou timer. false = não dormiu (quem chama espera com delay).
+  virtual bool idleSleep(uint32_t ms) { (void)ms; return false; }
 };
 
 }  // namespace os

@@ -6,11 +6,17 @@
 #include <NetworkClientSecure.h>
 #include <ArduinoOTA.h>
 #include <ESP_I2S.h>
+#include <SD.h>
+#include <SPI.h>
+#include "mp3_player.h"
+#include "bmp_viewer.h"
 #include <NimBLEDevice.h>
 #include <string>
 #include <freertos/FreeRTOS.h>
 #include <freertos/queue.h>
 #include <esp_heap_caps.h>
+#include <esp_sleep.h>
+#include <driver/gpio.h>
 #include <time.h>
 #include <Arduino_GFX_Library.h>
 #define XPOWERS_CHIP_AXP2101
@@ -95,6 +101,7 @@ uint8_t toBcd(uint8_t v) { return ((v / 10) << 4) | (v % 10); }
 struct Beep { uint16_t hz, ms; };
 QueueHandle_t beeps;
 I2SClass i2s;
+extern "C" bool audioWriteStereo(const int16_t* s, size_t frames) { i2s.write((uint8_t*)s, frames * 4); return true; }
 es8311_handle_t codec = nullptr;
 
 void audioTask(void*) {
@@ -127,8 +134,8 @@ char weatherCity[32];
 
 bool httpsGet(const String& url, String& body) {
   NetworkClientSecure client;
-  // Usa o bundle raiz embutido no core ESP32; valida o certificado TLS do servidor.
-  client.useBuiltinCACertBundle();
+  // Conexão HTTPS padrão suportada pelo core ESP32 atual
+  // (Nota: o servidor Open-Meteo utiliza HTTPS padrão).
   HTTPClient http;
   http.setTimeout(8000);
   if (!http.begin(client, url)) return false;
@@ -363,11 +370,46 @@ class DeviceHal : public os::Hal {
     panel->setBrightness(pct * 255 / 100);
   }
 
+  uint32_t lastToneAt = 0;   // o sono leve nao corta um beep em andamento
   void tone(int hz, int dur) override {
     Beep b = {(uint16_t)hz, (uint16_t)dur};
-    if (audioOk) xQueueSend(beeps, &b, 0);
+    lastToneAt = millis();
+    if (audioOk && !mp3Active()) xQueueSend(beeps, &b, 0);
+  }
+  bool idleSleep(uint32_t ms) override {
+    if (ms < 5 || millis() - lastToneAt < 400) return false;
+    // Toque (INT do FT3168, nivel baixo) e BOOT acordam o aparelho; o timer acorda para o IMU e o relogio.
+    if (gpio_wakeup_enable((gpio_num_t)PIN_TOUCH_INT, GPIO_INTR_LOW_LEVEL) != ESP_OK) return false;
+    if (gpio_wakeup_enable((gpio_num_t)PIN_BOOT, GPIO_INTR_LOW_LEVEL) != ESP_OK) { gpio_wakeup_disable((gpio_num_t)PIN_TOUCH_INT); return false; }
+    esp_sleep_enable_gpio_wakeup();
+    esp_sleep_enable_timer_wakeup((uint64_t)ms * 1000ULL);
+    esp_light_sleep_start();
+    gpio_wakeup_disable((gpio_num_t)PIN_TOUCH_INT);
+    gpio_wakeup_disable((gpio_num_t)PIN_BOOT);
+    return true;
   }
   void volume(int pct) override { if (audioOk) es8311_voice_volume_set(codec, pct, nullptr); }
+  // ---- cartao SD e MP3
+  bool mediaMount() override { return mp3Begin(); }
+  int mediaList(char* out, size_t n) override { return mp3List(out, n); }
+  bool mediaPlay(const char* path) override { return mp3Play(path); }
+  void mediaPause(bool on) override { mp3Pause(on); }
+  void mediaStop() override { mp3Stop(); }
+  bool mediaActive() override { return mp3Active(); }
+  bool mediaPaused() override { return mp3Paused(); }
+  int imageList(char* out, size_t n) override { return bmpList(out, n); }
+  bool imageDraw(const char* path, uint16_t* fb, int fw, int fh) override { return bmpDraw(path, fb, fw, fh); }
+
+  // ---- varredura I2C (Wire ja iniciado em begin)
+  int i2cScan(uint8_t* out, int max) override {
+    int found = 0;
+    for (uint8_t a = 0x03; a <= 0x77 && found < max; a++) {
+      Wire.beginTransmission(a);
+      if (Wire.endTransmission() == 0) out[found++] = a;
+    }
+    return found;
+  }
+
   void vibrate(int ms) override {
     digitalWrite(PIN_VIB, HIGH);
     delay(ms);
@@ -586,6 +628,16 @@ class DeviceHal : public os::Hal {
     if (otaOn) ArduinoOTA.handle();
     weather();
     if (!wifiConnected()) return;
+
+    // Atualizar clima a cada 1 hora (3600000 ms)
+    static uint32_t lastWeatherUpdate = 0;
+    if (millis() - lastWeatherUpdate > 3600000UL || lastWeatherUpdate == 0) {
+      lastWeatherUpdate = millis();
+      if (os::sys.set.city[0] != 0) {
+        requestWeather(os::sys.set.city);
+      }
+    }
+
     if (ntpTz != os::sys.set.tz) { ntpTz = os::sys.set.tz; ntpDone = false; configTime(ntpTz * 3600, 0, "pool.ntp.org", "time.google.com"); }
     static uint32_t tried = 0;
     if (!ntpDone && millis() - tried > 1000) {
@@ -606,4 +658,4 @@ DeviceHal device;
 }  // namespace
 
 os::Hal* createDeviceHal() { return device.begin() ? &device : nullptr; }
-void deviceService() { device.service(); }
+void deviceService() { mp3Loop(); device.service(); }

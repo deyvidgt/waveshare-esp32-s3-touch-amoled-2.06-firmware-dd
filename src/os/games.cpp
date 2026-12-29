@@ -615,6 +615,10 @@ struct Pet : Screen {
     if (id == 3) p.energy = add(p.energy, 30);
     leave();
   }
+  void tick(uint32_t) override {
+    // Salva o estado periodicamente em segundo plano para evitar perda ao fechar o app
+    leave();
+  }
 } pet;
 
 Screen* gameApp(int ic) {

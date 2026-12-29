@@ -22,5 +22,5 @@ void setup() {
 void loop() {
   os::sys.loop();
   deviceService();
-  delay(os::sys.screenOn() ? 4 : 20);
+  if (!os::sys.idle()) delay(os::sys.screenOn() ? 4 : 20);
 }

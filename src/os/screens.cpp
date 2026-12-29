@@ -253,13 +253,14 @@ static const AppEntry APPS[] = {
     {"Jogos", IC_GAME, 120, 80, 230}, {"Lanterna", IC_TORCH, 225, 175, 30}, {"Foco", IC_FOCUS, 210, 80, 60},
     {"Respirar", IC_WIND, 50, 170, 170}, {"N\u00edvel", IC_LEVEL, 100, 160, 60}, {"Mundo", IC_WORLD, 40, 110, 200},
     {"Achar celular", IC_PHONE, 30, 160, 120}, {"Senhas", IC_LOCK, 200, 140, 40}, {"Conversor", IC_SUNNY, 60, 140, 200},
-    {"Satélites", IC_SATELLITE, 100, 60, 220}, {"Arquivos", IC_FILE, 180, 140, 60}, {"Vídeo", IC_VIDEO, 200, 60, 100},
-    {"GPIO", IC_BOLT2, 60, 200, 120}, {"Sobre", IC_INFO, 90, 120, 170}, {"Ajustes", IC_GEAR, 100, 104, 118}};
+    {"Arquivos", IC_FILE, 180, 140, 60}, {"Vídeo", IC_VIDEO, 200, 60, 100},
+    {"Gravador", IC_MIC, 220, 80, 80}, {"Espectro", IC_SPECTRUM, 80, 180, 220},
+    {"Scanner I2C", IC_SCANNER, 60, 140, 200}, {"Desenho", IC_DRAW, 120, 80, 200}, {"MP3", IC_MP3, 230, 60, 150}, {"Galeria", IC_GALLERY, 150, 90, 200}, {"Perfil", IC_USER, 80, 120, 200}, {"Sobre", IC_INFO, 90, 120, 170}, {"Ajustes", IC_GEAR, 100, 104, 118}};
 static const AppEntry GAMES[] = {
     {"2048", IC_2048, 230, 150, 50}, {"Cobrinha", IC_SNAKE, 60, 180, 80}, {"Tijolos", IC_BRICKS, 220, 80, 80},
     {"Voo", IC_BIRD, 60, 160, 230}, {"Mem\u00f3ria", IC_CARDS, 160, 90, 220}, {"Velha", IC_TICTAC, 40, 170, 160},
     {"Labirinto", IC_MAZE, 120, 130, 160}, {"Reflexo", IC_BOLT, 225, 185, 30}, {"Dados", IC_DICE, 210, 70, 130},
-    {"Bichinho", IC_PET, 240, 120, 90}};
+    {"Bichinho", IC_PET, 240, 120, 90}, {"Simon", IC_SIMON, 240, 80, 80}};
 
 struct GridScreen : Screen {
   const char* title;

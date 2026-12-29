@@ -292,6 +292,19 @@ void System::onPhoneLine(const char* line) {
 }
 
 // ---------------------------------------------------------------- laco principal
+// Dorme entre as amostras quando nada precisa rodar. Tela apagada: 20 ms (IMU e relogio).
+// Tela acesa parada: 50 ms (toque acorda). Qualquer app com animacao, cronometro, timer,
+// alarme (tela de toque com keepAwake), MP3, toast, Wi-Fi ou BLE mantem o aparelho acordado.
+bool System::idle() {
+  uint32_t now = hal->ms();
+  if (awake) {   // com a tela acesa, qualquer redesenho pendente ou animacao impede o sono
+    if (dirty || anim != NONE || now < toastUntil || now < bannerUntil) return false;
+    if (top()->keepAwake() || top()->refreshMs() < 200) return false;
+  }
+  if (hal->mediaActive() || tmRun || swRun || set.ble || set.wifi) return false;
+  return hal->idleSleep(awake ? 50 : 20);
+}
+
 void System::loop() {
   uint32_t now = hal->ms();
   uint32_t dt = now - lastLoop;

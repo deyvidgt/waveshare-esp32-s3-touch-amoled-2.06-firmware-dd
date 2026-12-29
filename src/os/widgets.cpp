@@ -109,6 +109,8 @@ void icon(Canvas& c, int id, int cx, int cy, float size, Color col) {
     case IC_PET: O(0, 2, 9); T(-9, -10, -8, 0, -2, -6); T(9, -10, 8, 0, 2, -6); c.circle(cx - 3 * u, cy + u, 1.7f * u, BLACK); c.circle(cx + 3 * u, cy + u, 1.7f * u, BLACK); break;
     case IC_MIDI: FR(-10, -8, 20, 16, 3); L(-6, -4, -6, 4); L(-2, -4, -2, 4); L(2, -4, 2, 4); L(6, -4, 6, 4); break;
     case IC_MIC: B(-4, -10, 8, 12, 4); A(0, -2, 8, 0, 180); L(0, 6, 0, 10); L(-5, 10, 5, 10); break;
+    case IC_SIMON: B(-10, -10, 9, 9, 2); B(1, -10, 9, 9, 2); B(-10, 1, 9, 9, 2); B(1, 1, 9, 9, 2); break;
+    case IC_MP3: O(0, 0, 10); T(-3, -5, -3, 5, 6, 0); break;
     case IC_SCANNER: FR(-10, -10, 20, 20, 3); L(-6, -6, -2, -6); L(-6, -6, -6, -2); L(6, -6, 2, -6); L(6, -6, 6, -2); L(-6, 6, -2, 6); L(-6, 6, -6, 2); L(6, 6, 2, 6); L(6, 6, 6, 2); break;
     case IC_CAMERA: FR(-10, -7, 20, 15, 3); O(0, 1, 4.5f); T(-3, -7, 3, -7, 0, -10); break;
     case IC_DRAW: FR(-10, -10, 20, 20, 3); L(-6, 6, 6, -6); L(2, -8, 6, -4); break;
@@ -116,6 +118,8 @@ void icon(Canvas& c, int id, int cx, int cy, float size, Color col) {
     case IC_SPECTRUM: L(-8, 8, -8, -6); L(-3, 8, -3, -2); L(2, 8, 2, 2); L(7, 8, 7, -8); break;
     case IC_GPS: O(0, 0, 9); O(0, 0, 3); L(0, -9, 0, -5); L(0, 5, 0, 9); L(-9, 0, -5, 0); L(5, 0, 9, 0); break;
     case IC_USER: O(0, -4, 4); A(0, 10, 8, 200, 340); break;
+    case IC_FILE: FR(-10, -7, 20, 16, 3); L(-10, -3, 10, -3); L(-6, -7, -2, -11); L(-2, -11, 4, -11); break;
+    case IC_VIDEO: FR(-10, -7, 20, 16, 3); T(-3, -5, -3, 5, 6, 0); break;
   }
 }
 

@@ -32,8 +32,8 @@ class Screen {
 };
 
 struct Settings {
-  uint8_t ver = 3;
-  uint8_t brightness = 70, theme = 0, face = 0, timeoutS = 15, volume = 60;
+  uint8_t ver = 4;
+  uint8_t brightness = 50, theme = 0, face = 0, timeoutS = 10, volume = 60, lang = 0; // 0: PT, 1: ES, 2: EN
   bool aod = false, h24 = true, raise = true, dnd = false, wifi = false, ble = false;
   uint16_t goal = 8000;
   uint8_t strideCm = 70, weightKg = 70, age = 25, heightCm = 175;
@@ -93,6 +93,7 @@ class System {
 
   void begin(Hal* h);
   void loop();
+  bool idle();          // true = dormiu (sono leve); false = chamador espera com delay
 
   const Theme& theme() const { return THEMES[set.theme % THEME_COUNT]; }
   void saveSettings() { hal->save("settings", &set, sizeof(set)); }
@@ -185,14 +186,12 @@ enum Icon {
   IC_CLOCK, IC_ALARM, IC_STOPWATCH, IC_TIMER, IC_CALENDAR, IC_CALC, IC_TORCH, IC_HEART, IC_STEPS, IC_WIND,
   IC_LEVEL, IC_MUSIC, IC_WEATHER, IC_PHONE, IC_GEAR, IC_GAME, IC_BELL, IC_WIFI, IC_BT, IC_MOON,
   IC_SUN, IC_FOCUS, IC_WORLD, IC_PALETTE, IC_INFO, IC_POWER, IC_2048, IC_SNAKE, IC_BRICKS, IC_BIRD,
-  IC_CARDS, IC_TICTAC, IC_MAZE, IC_DICE, IC_BOLT, IC_PET, IC_PASSWORD, IC_FILE, IC_VIDEO, IC_LOCK, IC_SUNNY, IC_SATELLITE, IC_BOLT2, IC_MIDI, IC_MIC, IC_SCANNER, IC_CAMERA, IC_DRAW, IC_GALLERY, IC_SPECTRUM, IC_GPS, IC_USER
+  IC_CARDS, IC_TICTAC, IC_MAZE, IC_DICE, IC_BOLT, IC_PET, IC_PASSWORD, IC_FILE, IC_VIDEO, IC_LOCK, IC_SUNNY, IC_SATELLITE, IC_BOLT2, IC_MIDI, IC_MIC, IC_SCANNER, IC_CAMERA, IC_DRAW, IC_GALLERY, IC_SPECTRUM, IC_GPS, IC_USER, IC_SIMON, IC_MP3
 };
 
 // telas
 extern Screen &faceScreen, &facePicker, &aodScreen, &controlScreen, &notesScreen, &widgetScreen, &launcherScreen,
-    &gamesScreen, &ringScreen, &settingsScreen, &bootAnimScreen,
-    &midiControllerApp, &voiceRecorderApp, &i2cScannerApp, &cameraControlApp, &drawPanelApp, &galleryApp, &specAnalyzerApp,
-    &simonSaysApp, &locationApp, &userProfileApp;
+    &gamesScreen, &ringScreen, &settingsScreen, &bootAnimScreen;
 Screen* appScreen(int icon);       // app ou jogo pelo icone
 void ringStart(const char* title, const char* sub, bool isAlarm);
 void keyboardOpen(const char* title, char* target, size_t size, bool secret, void (*done)());

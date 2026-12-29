@@ -1,31 +1,60 @@
-# Smartwatch_OS
+# Smartwatch_OS V6
 
-Firmware completo e otimizado V5 para o smartwatch **Waveshare ESP32-S3-Touch-AMOLED-2.06** (SKU 31957).
+Firmware para o smartwatch **Waveshare ESP32-S3-Touch-AMOLED-2.06** (SKU 31957).
 
-## Hardware Suportado
-- ESP32-S3R8, 240 MHz, PSRAM OPI (8MB), 16MB/32MB Flash.
-- Display AMOLED CO5300 410x502 (QSPI), Touch FT3168, PMIC AXP2101, RTC PCF85063, IMU QMI8658, Codec de Áudio ES8311, Amplificador NS4150B e **Motor de Vibração (GPIO 47)**.
+> **Status:** a compilação completa depende de bibliotecas que ainda não foram instaladas no ambiente de teste
+> (ESP8266Audio, NimBLE-Arduino, ArduinoJson). **Nada foi testado na placa.** Veja [STATUS_IMPLEMENTACAO.md](STATUS_IMPLEMENTACAO.md).
+
+## Hardware
+- ESP32-S3R8, 240 MHz, PSRAM OPI, 16 MB de flash (confirmar na placa).
+- Display AMOLED CO5300 410x502 (QSPI), touch FT3168, PMIC AXP2101, RTC PCF85063, IMU QMI8658, codec ES8311, amplificador, cartão microSD.
 - Pinagem e endereços I2C em [DOCUMENTACAO_HARDWARE.md](DOCUMENTACAO_HARDWARE.md).
 
-## Destaques da Versão V5
-- **14 Mostradores Exclusivos:** Digital, Analógico, Anéis, Modular, Cronógrafo, Neon, Minimalista, Chuva Digital, Por Extenso, Órbitas, Retrô LCD, Binário, Cyberpunk e Sunset Glow.
-- **Aplicativos Instalados (24 no total):** Alarmes, Cronômetro, Timer, Atividade, Tempo (com cache offline), Avisos/Notificações (com vibração), Música, Calendário, Calculadora, Atalho de Jogos, Lanterna, Foco, Respirar, Nível, Mundo, Achar Celular, Senhas, Conversor, Satélites, Arquivos, Vídeo, GPIO, Sobre e Ajustes.
-- **Jogos Instalados (10 no total):** 2048, Cobrinha, Tijolos, Pássaro, Memória, Jogo da Velha, Labirinto (com IMU), Reflexo, Dados e Bichinho Virtual.
-- **Gerenciamento de Energia Avançado:** Monitoramento real de bateria e carregamento via PMIC AXP2101, com controle dinâmico de brilho e suspensão inteligente (AOD).
-- **Módulo de Vibração Ativo:** Vibração física integrada (GPIO 47) para alarmes, toques e notificações recebidas via Bluetooth (BLE).
+## Recursos novos nesta versão
+- **Player de MP3** (cartão microSD, arquivos .mp3 na raiz): play, pausa, anterior, próxima, parar e avanço automático.
+- **Scanner I2C**: varre o barramento e identifica os dispositivos conhecidos (PMIC, toque, RTC, IMU, codec).
+- **Arquivos**: lista os .mp3 do cartão microSD (mostra "cartão não encontrado" quando não há cartão).
+- **Simon**: jogo de memória de sequências, nos Jogos.
+- **Desenho**: canvas de toque com cor e limpar.
+- **Perfil**: nome, idade, peso e altura, usados nas estimativas de calorias e distância.
+
+## O que NÃO funciona nesta versão
+- **Vídeo**: sem decodificador. O app mostra "indisponível".
+- **Envio de SOS ao celular**: não implementado. O SOS toca o alarme local e diz claramente que não transmitiu.
+- **Bluetooth**: o servidor BLE existe no código, mas o envio de dados não está implementado.
+- **Galeria**: implementada para arquivos `.bmp` (24 ou 32 bits, sem compressão, até 800 px) na raiz do cartão SD. Não lê JPG/PNG. Não testada na placa.
+- **Espectro e gravador de voz**: precisam do microfone ES7210 (detectado no barramento, endereço 0x40), mas não há driver de captura. Mostram aviso, sem dados falsos.
+- **Câmera, MIDI e GPS**: a placa não tem esses componentes (MIDI não foi implementado). Mostram aviso.
+- **Vibração**: desativada por padrão (`ENABLE_VIBRATION=0`), porque o pino 47 não foi confirmado no esquema da placa.
 
 ## Compilação
-O projeto utiliza a arquitetura limpa V5 (`Smartwatch_OS.ino`, `src/os/` e `src/device/`).
-
-1. Abra a pasta no VS Code (com PlatformIO) ou na Arduino IDE (selecionando a placa ESP32S3 Dev Module com PSRAM OPI).
-2. Dependências necessárias (`lib_deps`):
-   - GFX Library for Arduino
-   - XPowersLib
-   - NimBLE-Arduino
-3. Compile e grave na placa.
+1. Abra a pasta no VS Code com PlatformIO (o `platformio.ini` já lista as dependências) ou na Arduino IDE.
+2. Dependências (`lib_deps`):
+   - GFX Library for Arduino (1.7.0 ou superior)
+   - XPowersLib (0.2.6 ou superior)
+   - NimBLE-Arduino (2.3.6 ou superior)
+   - ESP8266Audio (1.9.7 ou superior), usada pelo player de MP3
+3. Placa: ESP32S3 Dev Module, PSRAM OPI, USB CDC On Boot Enabled.
+4. Compile e grave. Veja [BUILD_E_TESTES.md](BUILD_E_TESTES.md) para o checklist de teste.
 
 ## Documentação
 - [Status de implementação](STATUS_IMPLEMENTACAO.md)
 - [Hardware](DOCUMENTACAO_HARDWARE.md)
 - [BLE](DOCUMENTACAO_BLE.md)
 - [Build e testes](BUILD_E_TESTES.md)
+
+## Energia (V7)
+O que mudou:
+- **Sono leve**: com a tela apagada, o aparelho dorme entre as amostras do IMU (20 ms). Com a tela acesa e parada, dorme 50 ms. Acorda por toque (INT do FT3168, GPIO 38), botão BOOT (GPIO 0) ou timer.
+- **Não dorme** com alarme, cronômetro, temporizador, MP3, toast, animação, Wi-Fi ligado ou BLE ligado. Com Wi-Fi ou BLE ligados, o consumo volta ao de antes.
+- **Padrões novos**: brilho 50% (antes 70%) e tela apaga em 10 s (antes 15 s). Podem ser mudados em Ajustes > Tela.
+
+Limites conhecidos:
+- O sono leve não foi medido na placa. O ganho real precisa de medição (ver abaixo).
+- Durante o sono, o USB-serial pode cair. Não é problema de uso normal.
+- Acordar pelo botão PWR (PMIC) não é possível sem ligar o pino de IRQ do AXP2101; só BOOT acorda por botão.
+
+Como medir (sem isso, não há número de autonomia):
+1. Carregue o aparelho até 100%. Deixe a tela apagada e sem apps abertos por 1 hora. Anote a porcentagem inicial e final (Ajustes ou app Sistema) e a voltagem da bateria.
+2. Repita com a versão anterior (V6) para comparar.
+3. Repita com a tela acesa e parada no mostrador.
