@@ -3,6 +3,7 @@
 #include "system.h"
 #include <stdio.h>
 #include <string.h>
+#include <ctime>
 
 namespace os {
 
